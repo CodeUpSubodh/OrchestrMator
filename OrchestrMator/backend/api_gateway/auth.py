@@ -4,6 +4,7 @@ from jose import JWTError, jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from uuid import UUID
 
 # Configuration
 SECRET_KEY = "your-secret-key-here"  # Load from environment
@@ -25,6 +26,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
         Encoded JWT token string
     """
     to_encode = data.copy()
+    
+    # Convert UUID to string for JSON serialization
+    if "user_id" in to_encode and isinstance(to_encode["user_id"], UUID):
+        to_encode["user_id"] = str(to_encode["user_id"])
+    
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
@@ -38,6 +44,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
 def create_refresh_token(data: dict):
     """Create JWT refresh token with longer expiration"""
     to_encode = data.copy()
+    
+    # Convert UUID to string for JSON serialization
+    if "user_id" in to_encode and isinstance(to_encode["user_id"], UUID):
+        to_encode["user_id"] = str(to_encode["user_id"])
+    
     expire = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({"exp": expire, "type": "refresh"})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)

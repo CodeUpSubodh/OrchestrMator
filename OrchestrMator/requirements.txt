@@ -1,5 +1,6 @@
 fastapi
 uvicorn[standard]
+python-multipart
 sqlalchemy
 alembic
 celery
@@ -15,3 +16,4 @@ pydantic-settings
 psycopg2-binary
 psycopg[binary]
 email-validator
+bcrypt
